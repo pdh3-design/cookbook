@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Cookbook">
+<meta name="mobile-web-app-capable" content="yes">
+<title>The Family Cookbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fdf6ec;
+    --paper-deep: #f6e9d8;
+    --ink: #2a1f1a;
+    --ink-soft: #6e5d52;
+    --rust: #e0532f;
+    --rust-deep: #c23d1d;
+    --olive: #4a7c59;
+    --gold: #e8a23d;
+    --plum: #9c3d6e;
+    --azure: #1f8fa8;
+    --line: #ead9c2;
+    --card: #fffaf2;
+    --shadow: rgba(180, 90, 40, 0.16);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(224,83,47,0.07) 0%, transparent 38%),
+      radial-gradient(circle at 88% 14%, rgba(232,162,61,0.09) 0%, transparent 40%),
+      radial-gradient(circle at 78% 82%, rgba(74,124,89,0.06) 0%, transparent 42%),
+      radial-gradient(circle at 22% 88%, rgba(156,61,110,0.05) 0%, transparent 40%);
+    color: var(--ink);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.28;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  }
+
+  header {
+    text-align: center;
+    padding: 64px 24px 36px;
+    position: relative;
+    z-index: 2;
+  }
+
+  header .eyebrow {
+    font-size: 0.74rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    color: var(--rust);
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+
+  header h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(2.8rem, 7.5vw, 5rem);
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  header h1 em {
+    font-style: italic;
+    background: linear-gradient(115deg, var(--rust) 0%, var(--gold) 55%, var(--plum) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .rule {
+    width: 80px; height: 3px;
+    background: linear-gradient(90deg, var(--rust), var(--gold), var(--plum));
+    border-radius: 3px;
+    margin: 26px auto 0;
+    position: relative;
+  }
+  .rule::before, .rule::after {
+    content: '';
+    position: absolute; top: 50%;
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    transform: translateY(-50%);
+  }
+  .rule::before { left: -18px; background: var(--rust); }
+  .rule::after { right: -18px; background: var(--plum); }
+
+  .toolbar {
+    max-width: 1080px;
+    margin: 0 auto 8px;
+    padding: 0 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .search {
+    flex: 1 1 240px;
+    position: relative;
+  }
+  .search input {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    padding: 14px 16px 14px 44px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search input:focus { border-color: var(--rust); box-shadow: 0 0 0 4px rgba(224,83,47,0.1); }
+  .search svg {
+    position: absolute; left: 16px; top: 50%;
+    transform: translateY(-50%);
+    width: 18px; height: 18px;
+    stroke: var(--ink-soft);
+  }
+
+  button {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.18s ease;
+  }
+
+  .btn {
+    padding: 14px 24px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    background: linear-gradient(115deg, var(--rust), var(--rust-deep));
+    color: #fff;
+    border-radius: 100px;
+    box-shadow: 0 4px 14px rgba(224,83,47,0.28);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(224,83,47,0.36); }
+
+  .btn-ghost {
+    padding: 14px 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+  }
+  .btn-ghost:hover { border-color: var(--rust); color: var(--rust-deep); background: rgba(224,83,47,0.05); }
+
+  .tags-bar {
+    max-width: 1080px;
+    margin: 18px auto 0;
+    padding: 0 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: relative;
+    z-index: 2;
+  }
+  .chip {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.84rem;
+    font-weight: 500;
+    padding: 6px 16px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 100px;
+    color: var(--ink-soft);
+  }
+  .chip:hover { border-color: var(--rust); color: var(--rust-deep); }
+  .chip.active { background: linear-gradient(115deg, var(--rust), var(--plum)); border-color: transparent; color: #fff; box-shadow: 0 3px 10px rgba(224,83,47,0.25); }
+
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 22px;
+  }
+
+  .recipe-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 28px 28px 24px;
+    cursor: pointer;
+    position: relative;
+    box-shadow: 0 2px 14px rgba(180,90,40,0.06);
+    transition: transform 0.22s cubic-bezier(0.2,0.8,0.3,1), box-shadow 0.22s ease;
+    overflow: hidden;
+  }
+  .recipe-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--rust), var(--gold), var(--plum));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s cubic-bezier(0.2,0.8,0.3,1);
+  }
+  .recipe-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 38px var(--shadow);
+  }
+  .recipe-card:hover::before { transform: scaleX(1); }
+
+  .recipe-card h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.5rem;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+  .recipe-card .source {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--rust);
+    margin-bottom: 14px;
+  }
+  .recipe-card .preview {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .recipe-card .meta {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .recipe-card .meta span {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--azure);
+    background: rgba(31,143,168,0.1);
+    padding: 3px 10px;
+    border-radius: 100px;
+  }
+
+  .empty {
+    text-align: center;
+    padding: 80px 24px;
+    color: var(--ink-soft);
+  }
+  .empty .mark {
+    font-family: 'Fraunces', serif;
+    font-size: 3.4rem;
+    background: linear-gradient(115deg, var(--rust), var(--gold), var(--plum));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+  }
+  .empty p { font-size: 1.05rem; color: var(--ink-soft); }
+
+  /* Modal */
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(30, 22, 12, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 50;
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px;
+    overflow-y: auto;
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: var(--card);
+    max-width: 720px;
+    width: 100%;
+    border-radius: 20px;
+    padding: 0;
+    position: relative;
+    box-shadow: 0 30px 70px rgba(120,60,20,0.32);
+    animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .modal-inner { padding: 44px 48px 48px; }
+
+  .close {
+    position: absolute; top: 18px; right: 18px;
+    width: 36px; height: 36px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 1.3rem;
+    border-radius: 50%;
+    line-height: 1;
+  }
+  .close:hover { background: var(--paper-deep); color: var(--rust-deep); }
+
+  .modal h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 2.1rem;
+    line-height: 1.1;
+    margin-bottom: 6px;
+    padding-right: 40px;
+  }
+  .modal .modal-source {
+    font-weight: 500;
+    color: var(--rust);
+    font-size: 0.95rem;
+    margin-bottom: 26px;
+  }
+
+  .section-label {
+    font-family: 'Fraunces', serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rust-deep);
+    margin: 28px 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1; height: 2px;
+    background: linear-gradient(90deg, var(--line), transparent);
+    border-radius: 2px;
+  }
+
+  .ing-list { list-style: none; }
+  .ing-list li {
+    padding: 7px 0 7px 24px;
+    position: relative;
+    border-bottom: 1px dotted var(--line);
+    font-size: 1rem;
+  }
+  .ing-list li::before {
+    content: '';
+    position: absolute; left: 4px; top: 15px;
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+
+  .steps-list { list-style: none; counter-reset: step; }
+  .steps-list li {
+    padding: 12px 0 12px 48px;
+    position: relative;
+    font-size: 1.02rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .steps-list li:last-child { border-bottom: none; }
+  .steps-list li::before {
+    counter-increment: step;
+    content: counter(step);
+    position: absolute; left: 0; top: 11px;
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, var(--rust), var(--plum));
+    color: #fff;
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+  }
+
+  .recipe-photo {
+    width: 100%;
+    max-height: 360px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 4px 0 8px;
+    box-shadow: 0 4px 16px rgba(120,60,20,0.16);
+  }
+  .img-preview {
+    max-width: 100%;
+    max-height: 220px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .card-thumb {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  .note-box {
+    background: linear-gradient(135deg, rgba(31,143,168,0.09), rgba(232,162,61,0.08));
+    border-left: 3px solid var(--azure);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    margin-top: 10px;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: 0.97rem;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 36px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* Form */
+  .field { margin-bottom: 20px; }
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 7px;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    padding: 12px 15px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    outline: none;
+    resize: vertical;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field input:focus, .field textarea:focus { border-color: var(--rust); box-shadow: 0 0 0 4px rgba(224,83,47,0.1); }
+  .field .hint {
+    font-size: 0.8rem;
+    font-style: italic;
+    color: var(--ink-soft);
+    margin-top: 5px;
+  }
+  .field textarea { min-height: 110px; line-height: 1.5; }
+
+  footer {
+    text-align: center;
+    padding: 30px 24px 50px;
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    position: relative;
+    z-index: 2;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 14px 28px;
+    border-radius: 100px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(120,60,20,0.3);
+    z-index: 100;
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+  @media (max-width: 560px) {
+    .modal-inner { padding: 36px 26px 36px; }
+    header { padding-top: 40px; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<header>
+  <div class="eyebrow">Recipes &amp; Remembrances</div>
+  <h1>The Family <em>Cookbook</em></h1>
+  <div class="rule"></div>
+</header>
+
+<div class="toolbar">
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+    <input type="text" id="searchInput" placeholder="Search by name, ingredient, or whose recipe…">
+  </div>
+  <button class="btn" onclick="openForm()">+ Add a Recipe</button>
+  <button class="btn-ghost" onclick="exportData(false)">Export to Share</button>
+  <button class="btn-ghost" onclick="exportData(true)">Export Full Backup</button>
+  <button class="btn-ghost" onclick="document.getElementById('importFile').click()">Import</button>
+  <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+</div>
+
+<div class="tags-bar" id="tagsBar"></div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none">
+    <div class="mark">❦</div>
+    <p>No recipes yet. Add your first, or import a collection.</p>
+  </div>
+</main>
+
+<footer>
+  Kept by the family, for the family. Your recipes live in this browser &amp; in the files you export.
+</footer>
+
+<!-- View / Edit Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">✕</button>
+    <div class="modal-inner" id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE_KEY = 'family_cookbook_v1';
+let recipes = [];
+let activeTag = null;
+let searchTerm = '';
+
+const seed = [{
+  id: crypto.randomUUID(),
+  title: "Mom's Sunday Galbi Jjim",
+  source: "From Mom — handwritten card",
+  tags: ["Korean", "Mom's", "Braise"],
+  ingredients: [
+    "2 lbs short ribs, soaked 1 hr in cold water",
+    "1 Asian pear, grated",
+    "1/2 cup soy sauce",
+    "1/4 cup brown sugar",
+    "6 garlic cloves, minced",
+    "1 onion, quartered",
+    "2 carrots, chunked",
+    "4 dried jujubes",
+    "2 tbsp mirin"
+  ],
+  steps: [
+    "Parboil ribs 10 min, drain, rinse off scum.",
+    "Whisk pear, soy, sugar, garlic, mirin into a marinade.",
+    "Combine ribs and marinade in a heavy pot, add water to nearly cover.",
+    "Simmer covered 1 hr. Add onion, carrots, jujubes.",
+    "Simmer uncovered 40 min more until sauce glosses and ribs are tender."
+  ],
+  notes: "Mom always said: don't rush the first hour. The pear is what makes it hers — never skip it. Tastes better the next day."
+}];
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    recipes = raw ? JSON.parse(raw) : seed;
+  } catch { recipes = seed; }
+  if (!localStorage.getItem(STORE_KEY)) save();
+}
+function save() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(recipes));
+  } catch (e) {
+    // Almost always means images have filled the ~5MB browser storage.
+    const withImg = recipes.filter(r => r.image).length;
+    toast(`Storage full — newest change kept in memory but not saved. ${withImg} recipes have photos; export a Full Backup, then remove some photos.`);
+  }
+}
+
+function allTags() {
+  const t = new Set();
+  recipes.forEach(r => (r.tags || []).forEach(x => t.add(x)));
+  return [...t].sort();
+}
+
+function render() {
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const tagsBar = document.getElementById('tagsBar');
+
+  tagsBar.innerHTML = '';
+  allTags().forEach(tag => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (activeTag === tag ? ' active' : '');
+    b.textContent = tag;
+    b.onclick = () => { activeTag = activeTag === tag ? null : tag; render(); };
+    tagsBar.appendChild(b);
+  });
+
+  let list = recipes.filter(r => {
+    const matchTag = !activeTag || (r.tags || []).includes(activeTag);
+    const hay = (r.title + ' ' + r.source + ' ' + (r.tags||[]).join(' ') + ' ' + (r.ingredients||[]).join(' ')).toLowerCase();
+    const matchSearch = !searchTerm || hay.includes(searchTerm.toLowerCase());
+    return matchTag && matchSearch;
+  });
+
+  grid.innerHTML = '';
+  if (list.length === 0) { empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  list.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+    card.onclick = () => viewRecipe(r.id);
+    const preview = (r.ingredients || []).slice(0, 4).join(' · ');
+    card.innerHTML = `
+      ${r.image ? `<img src="${r.image}" class="card-thumb" alt="${esc(r.title)}">` : ''}
+      <h3>${esc(r.title)}</h3>
+      <div class="source">${esc(r.source || 'Family recipe')}</div>
+      <div class="preview">${esc(preview)}</div>
+      <div class="meta">${(r.tags||[]).map(t => `<span>${esc(t)}</span>`).join('')}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function viewRecipe(id) {
+  const r = recipes.find(x => x.id === id);
+  if (!r) return;
+  const c = document.getElementById('modalContent');
+  c.innerHTML = `
+    <h2>${esc(r.title)}</h2>
+    <div class="modal-source">${esc(r.source || 'Family recipe')}</div>
+    ${r.image ? `<img src="${r.image}" class="recipe-photo" alt="${esc(r.title)}">` : ''}
+    <div class="section-label">Ingredients</div>
+    <ul class="ing-list">${(r.ingredients||[]).map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+    <div class="section-label">Method</div>
+    <ol class="steps-list">${(r.steps||[]).map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${r.notes ? `<div class="section-label">Notes</div><div class="note-box">${esc(r.notes)}</div>` : ''}
+    <div class="modal-actions">
+      <button class="btn" onclick="openForm('${r.id}')">Edit This Recipe</button>
+      <button class="btn-ghost" onclick="duplicateRecipe('${r.id}')">Duplicate &amp; Edit</button>
+      <button class="btn-ghost" onclick="deleteRecipe('${r.id}')">Delete</button>
+    </div>
+  `;
+  openOverlay();
+}
+
+function openForm(id) {
+  const r = id ? recipes.find(x => x.id === id) : null;
+  const c = document.getElementById('modalContent');
+  c.innerHTML = `
+    <h2>${r ? 'Edit Recipe' : 'Add a Recipe'}</h2>
+    <div class="modal-source">${r ? 'Make any adjustments you like.' : 'A new one for the collection.'}</div>
+    <div class="field">
+      <label>Title</label>
+      <input id="f_title" value="${r ? esc(r.title) : ''}" placeholder="Grandma's Kimchi Stew">
+    </div>
+    <div class="field">
+      <label>Source / Whose recipe</label>
+      <input id="f_source" value="${r ? esc(r.source) : ''}" placeholder="From Mom, a website, your own…">
+    </div>
+    <div class="field">
+      <label>Tags</label>
+      <input id="f_tags" value="${r ? esc((r.tags||[]).join(', ')) : ''}" placeholder="Korean, Mom's, Soup">
+      <div class="hint">Separate with commas.</div>
+    </div>
+    <div class="field">
+      <label>Ingredients</label>
+      <textarea id="f_ing" placeholder="One ingredient per line">${r ? esc((r.ingredients||[]).join('\n')) : ''}</textarea>
+      <div class="hint">One per line.</div>
+    </div>
+    <div class="field">
+      <label>Method</label>
+      <textarea id="f_steps" placeholder="One step per line">${r ? esc((r.steps||[]).join('\n')) : ''}</textarea>
+      <div class="hint">One step per line.</div>
+    </div>
+    <div class="field">
+      <label>Notes &amp; Remembrances</label>
+      <textarea id="f_notes" placeholder="Tips, memories, what makes it hers…">${r ? esc(r.notes || '') : ''}</textarea>
+    </div>
+    <div class="field">
+      <label>Photo (optional — e.g. a scan of a handwritten card)</label>
+      <input type="file" id="f_image" accept="image/*" onchange="handleImagePick(event)">
+      <div class="hint">One image per recipe. It's automatically resized so the cookbook stays small &amp; shareable.</div>
+      <div id="imgPreviewWrap" style="margin-top:12px">${r && r.image ? `<img src="${r.image}" class="img-preview" id="imgPreview"><br><button type="button" class="btn-ghost" style="margin-top:10px" onclick="clearImage()">Remove photo</button>` : ''}</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="saveRecipe(${r ? `'${r.id}'` : 'null'})">${r ? 'Save Changes' : 'Add to Cookbook'}</button>
+      <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+    </div>
+  `;
+  pendingImage = (r && r.image) ? r.image : null;
+  openOverlay();
+}
+
+let pendingImage = null;
+
+function handleImagePick(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      // Resize so the longest side is at most 1000px, then JPEG-compress.
+      const MAX = 1000;
+      let { width, height } = img;
+      if (width > height && width > MAX) { height = height * MAX / width; width = MAX; }
+      else if (height > MAX) { width = width * MAX / height; height = MAX; }
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      pendingImage = canvas.toDataURL('image/jpeg', 0.72);
+      const wrap = document.getElementById('imgPreviewWrap');
+      const kb = Math.round(pendingImage.length * 0.75 / 1024);
+      wrap.innerHTML = `<img src="${pendingImage}" class="img-preview"><br>
+        <span class="hint">Stored size ≈ ${kb} KB</span><br>
+        <button type="button" class="btn-ghost" style="margin-top:10px" onclick="clearImage()">Remove photo</button>`;
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImage() {
+  pendingImage = null;
+  const wrap = document.getElementById('imgPreviewWrap');
+  if (wrap) wrap.innerHTML = '';
+  const inp = document.getElementById('f_image');
+  if (inp) inp.value = '';
+}
+
+function saveRecipe(id) {
+  const title = document.getElementById('f_title').value.trim();
+  if (!title) { toast('A recipe needs a title.'); return; }
+  const data = {
+    title,
+    source: document.getElementById('f_source').value.trim(),
+    tags: document.getElementById('f_tags').value.split(',').map(s=>s.trim()).filter(Boolean),
+    ingredients: document.getElementById('f_ing').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    steps: document.getElementById('f_steps').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    notes: document.getElementById('f_notes').value.trim(),
+    image: pendingImage || null
+  };
+  if (id) {
+    const i = recipes.findIndex(x => x.id === id);
+    recipes[i] = { ...recipes[i], ...data };
+  } else {
+    recipes.unshift({ id: crypto.randomUUID(), ...data });
+  }
+  save(); render(); closeModal();
+  toast(id ? 'Recipe updated.' : 'Recipe added.');
+}
+
+function duplicateRecipe(id) {
+  const orig = recipes.find(x => x.id === id);
+  if (!orig) return;
+  // Clone with a new id and a title that signals it's a personal version.
+  const dupe = {
+    ...JSON.parse(JSON.stringify(orig)),
+    id: crypto.randomUUID(),
+    title: orig.title + ' (My Version)',
+  };
+  recipes.unshift(dupe);
+  save();
+  render();
+  // Open the duplicate straight into edit mode so they can rename and adjust.
+  openForm(dupe.id);
+  toast('Duplicate created — rename it and make it yours.');
+}
+
+function deleteRecipe(id) {
+  if (!confirm('Delete this recipe? This cannot be undone.')) return;
+  recipes = recipes.filter(x => x.id !== id);
+  save(); render(); closeModal();
+  toast('Recipe deleted.');
+}
+
+function exportData(withImages) {
+  const payload = withImages
+    ? recipes
+    : recipes.map(({ image, ...rest }) => rest);
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = withImages
+    ? `family-cookbook-full-${d}.json`
+    : `family-cookbook-${d}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  if (withImages) {
+    const n = recipes.filter(r => r.image).length;
+    toast(`Full backup exported (includes ${n} photo${n===1?'':'s'}). Keep this safe.`);
+  } else {
+    toast('Shareable copy exported (no photos, small file). Send this to your siblings.');
+  }
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const incoming = JSON.parse(ev.target.result);
+      if (!Array.isArray(incoming)) throw new Error('bad format');
+      let added = 0;
+      incoming.forEach(r => {
+        if (!r.title) return;
+        const dup = recipes.some(x =>
+          x.title.toLowerCase() === r.title.toLowerCase() &&
+          (x.source||'').toLowerCase() === (r.source||'').toLowerCase());
+        if (!dup) {
+          recipes.push({ id: r.id || crypto.randomUUID(), ...r });
+          added++;
+        }
+      });
+      save(); render();
+      toast(`Merged ${added} new recipe${added===1?'':'s'} (duplicates skipped).`);
+    } catch {
+      toast('Could not read that file.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function openOverlay() { document.getElementById('overlay').classList.add('open'); document.body.style.overflow='hidden'; }
+function closeModal() { document.getElementById('overlay').classList.remove('open'); document.body.style.overflow=''; }
+document.getElementById('overlay').addEventListener('click', e => { if (e.target.id === 'overlay') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+document.getElementById('searchInput').addEventListener('input', e => { searchTerm = e.target.value; render(); });
+
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+load();
+render();
+</script>
+</body>
+</html>
